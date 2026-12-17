@@ -17,10 +17,10 @@ startup: services
 boot: auto
 homeassistant: "2024.1.0"
 options:
-  soc_entity: sensor.en_bw_33_e_state_of_charge
-  charging_power_entity: sensor.en_bw_33_e_charging_power
-  odometer_entity: sensor.en_bw_33_e_odometer
-  range_entity: sensor.en_bw_33_e_range_electric
+  soc_entity: sensor.mein_auto_soc
+  charging_power_entity: sensor.mein_auto_ladeleistung
+  odometer_entity: sensor.mein_auto_odometer
+  range_entity: sensor.mein_auto_reichweite
   start_power_kw: 1.0
   timezone: Europe/Berlin
   telemetry_interval: 3600

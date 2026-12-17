@@ -40,8 +40,8 @@ ABRP_PROVIDER = "APP_AUTO"
 REQUEST_PAUSE_SECONDS = 1.0  # Pause zwischen Requests (schont Rate-Limits)
 
 DEFAULTS = {
-    "soc_entity": "sensor.en_bw_33_e_state_of_charge",
-    "charging_power_entity": "sensor.en_bw_33_e_charging_power",
+    "soc_entity": "sensor.mein_auto_soc",
+    "charging_power_entity": "sensor.mein_auto_ladeleistung",
     "odometer_entity": "",
     "range_entity": "",
     "start_power_kw": 1.0,

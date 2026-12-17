@@ -10,7 +10,7 @@ Iternio Telemetry API v2 (`POST https://api.iternio.com/2/app/tlm`).
 
 - Home Assistant mit Supervisor
 - mbapi2020-Integration („MercedesME 2020") mit Ladesensoren
-  (Standard-Entitäten: `sensor.en_bw_33_e_*`)
+  (Standard-Entitäten: `sensor.mein_auto_*`)
 - Für historischen Abgleich: Recorder-History muss den Zeitraum umfassen
 
 ## Token besorgen
