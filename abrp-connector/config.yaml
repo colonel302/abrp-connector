@@ -6,8 +6,11 @@ description: >-
   Telemetrie für einen frei wählbaren Zeitraum.
 url: "https://github.com/colonel302/abrp-connector"
 slug: abrp-connector
-version: "0.1.3"
+version: "0.1.4"
 stage: experimental
+changelog: >-
+  v0.1.3: Secrets-Pfad-Fix (sucht jetzt auch /data/secrets.json als Fallback),
+  .config-Ordner + secrets.example.json werden beim Image-Build angelegt.
 docker: python:3.12-alpine
 arch:
   - aarch64

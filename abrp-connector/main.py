@@ -30,6 +30,7 @@ from zoneinfo import ZoneInfo
 
 OPTIONS_PATH = "/data/options.json"
 SECRETS_PATH = "/data/.config/secrets.json"
+ALT_SECRETS_PATH = "/data/secrets.json"  # Fallback: /config/addons/<slug>/secrets.json
 STATE_PATH = "/data/state.json"
 SUPERVISOR_URL = os.environ.get("SUPERVISOR_URL", "http://supervisor")
 SUPERVISOR_TOKEN = os.environ.get("SUPERVISOR_TOKEN", "")
@@ -102,26 +103,40 @@ def load_local_config(opts: dict) -> dict:
 
 
 def load_secrets(opts: dict) -> dict:
-    """Liest die Token aus einer lokalen Datei (Standard: /data/.config/secrets.json).
+    """Liest die Token aus einer lokalen Datei.
+
+    Suchreihenfolge:
+      1. Pfad aus Option secrets_file (falls gesetzt)
+      2. /data/.config/secrets.json  (Host: /config/addons/<slug>/.config/secrets.json)
+      3. /data/secrets.json          (Host: /config/addons/<slug>/secrets.json)
 
     Die Datei liegt NIE im Git-Repo (siehe .gitignore), sondern nur auf dem HA-Host.
-    Vorlage: .config/secrets.example.json. Format:
+    Vorlage: secrets.example.json. Format:
       {"abrp_api_key": "...", "abrp_tlm_token": "..."}
     """
-    path = opts.get("secrets_file") or SECRETS_PATH
-    try:
-        with open(path, encoding="utf-8") as fh:
-            data = json.load(fh)
-        if not isinstance(data, dict):
-            log(f"WARNING: {path} enthaelt kein JSON-Objekt — ignoriert")
-            return {}
-        return data
-    except FileNotFoundError:
-        log(f"KEINE secrets-Datei unter {path} gefunden (Vorlage: .config/secrets.example.json)")
-        return {}
-    except (json.JSONDecodeError, OSError) as err:
-        log(f"WARNING: secrets-Datei {path} unlesbar ({err})")
-        return {}
+    candidates = []
+    if opts.get("secrets_file"):
+        candidates.append(opts["secrets_file"])
+    candidates.extend([SECRETS_PATH, ALT_SECRETS_PATH])
+
+    for path in candidates:
+        try:
+            with open(path, encoding="utf-8") as fh:
+                data = json.load(fh)
+            if not isinstance(data, dict):
+                log(f"WARNING: {path} enthaelt kein JSON-Objekt — ignoriert")
+                continue
+            log(f"Secrets geladen: {path}")
+            return data
+        except FileNotFoundError:
+            continue
+        except (json.JSONDecodeError, OSError) as err:
+            log(f"WARNING: secrets-Datei {path} unlesbar ({err})")
+            continue
+
+    log("KEINE secrets-Datei gefunden. Gesucht unter: " + ", ".join(candidates)
+        + " (Vorlage: secrets.example.json)")
+    return {}
 
 
 def load_state() -> dict:
