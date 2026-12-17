@@ -6,12 +6,8 @@ description: >-
   Telemetrie für einen frei wählbaren Zeitraum.
 url: "https://github.com/colonel302/abrp-connector"
 slug: abrp-connector
-version: "0.1.6"
+version: "0.1.0"
 stage: experimental
-changelog: >-
-  v0.1.5: Token koennen jetzt direkt in den App-Optionen eingetragen werden
-  (abrp_api_key / abrp_tlm_token) — keine secrets-Datei noetig.
-  Secrets-Datei hat weiterhin Vorrang, falls vorhanden.
 docker: python:3.12-alpine
 arch:
   - aarch64
