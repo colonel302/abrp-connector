@@ -1,0 +1,9 @@
+# Lokale Secrets — NIE committen!
+.config/secrets.json
+secrets.json
+*.secrets.json
+
+# Laufzeitdaten
+state.json
+__pycache__/
+*.pyc

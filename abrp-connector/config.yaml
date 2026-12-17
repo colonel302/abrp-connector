@@ -24,8 +24,7 @@ options:
   start_power_kw: 1.0
   timezone: Europe/Berlin
   telemetry_interval: 3600
-  abrp_api_key: ""
-  abrp_tlm_token: ""
+  secrets_file: /data/.config/secrets.json
   history_start: ""
   history_end: ""
   history_interval: 3600
@@ -38,8 +37,7 @@ schema:
   start_power_kw: float(0.5,10)
   timezone: str
   telemetry_interval: int(300,86400)
-  abrp_api_key: password
-  abrp_tlm_token: password
+  secrets_file: str?
   history_start: str?
   history_end: str?
   history_interval: int(300,86400)

@@ -29,6 +29,7 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
 OPTIONS_PATH = "/data/options.json"
+SECRETS_PATH = "/data/.config/secrets.json"
 STATE_PATH = "/data/state.json"
 SUPERVISOR_URL = os.environ.get("SUPERVISOR_URL", "http://supervisor")
 SUPERVISOR_TOKEN = os.environ.get("SUPERVISOR_TOKEN", "")
@@ -46,8 +47,7 @@ DEFAULTS = {
     "start_power_kw": 1.0,
     "timezone": "Europe/Berlin",
     "telemetry_interval": 3600,
-    "abrp_api_key": "",
-    "abrp_tlm_token": "",
+    "secrets_file": "/data/.config/secrets.json",
     "history_start": "",
     "history_end": "",
     "history_interval": 3600,
@@ -76,6 +76,29 @@ def load_options() -> dict:
     except (json.JSONDecodeError, OSError) as err:
         log(f"WARNING: options.json unlesbar ({err}), starte mit Defaults")
     return opts
+
+
+def load_secrets(opts: dict) -> dict:
+    """Liest die Token aus einer lokalen Datei (Standard: /data/.config/secrets.json).
+
+    Die Datei liegt NIE im Git-Repo (siehe .gitignore), sondern nur auf dem HA-Host.
+    Vorlage: .config/secrets.example.json. Format:
+      {"abrp_api_key": "...", "abrp_tlm_token": "..."}
+    """
+    path = opts.get("secrets_file") or SECRETS_PATH
+    try:
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+        if not isinstance(data, dict):
+            log(f"WARNING: {path} enthaelt kein JSON-Objekt — ignoriert")
+            return {}
+        return data
+    except FileNotFoundError:
+        log(f"KEINE secrets-Datei unter {path} gefunden (Vorlage: .config/secrets.example.json)")
+        return {}
+    except (json.JSONDecodeError, OSError) as err:
+        log(f"WARNING: secrets-Datei {path} unlesbar ({err})")
+        return {}
 
 
 def load_state() -> dict:
@@ -189,6 +212,13 @@ def abrp_send(api_key: str, token: str, point: dict) -> None:
         resp.read()
 
 
+def resolve_credentials(opts: dict, secrets: dict) -> tuple[str, str]:
+    """Token aus secrets-Datei (bevorzugt), sonst Options-Fallback."""
+    api_key = str(secrets.get("abrp_api_key") or opts.get("abrp_api_key") or "")
+    tlm_token = str(secrets.get("abrp_tlm_token") or opts.get("abrp_tlm_token") or "")
+    return api_key, tlm_token
+
+
 def build_point(measure_time: datetime, soc, power_kw, odometer_km, range_km,
                 charging: bool) -> dict | None:
     """Baut einen ABRP-InputPoint. Einheiten gemäss aktueller API:
@@ -227,7 +257,7 @@ def nearest_before(samples: list[tuple[datetime, float | None]], ts: datetime,
 # Historischer Abgleich
 # --------------------------------------------------------------------------
 
-def run_history_backfill(opts: dict, tz: ZoneInfo) -> None:
+def run_history_backfill(opts: dict, tz: ZoneInfo, api_key: str, tlm_token: str) -> None:
     start = parse_user_dt(opts["history_start"], tz)
     end = parse_user_dt(opts["history_end"], tz)
     if not start or not end:
@@ -274,7 +304,7 @@ def run_history_backfill(opts: dict, tz: ZoneInfo) -> None:
             cursor = cursor + step
             continue
         try:
-            abrp_send(opts["abrp_api_key"], opts["abrp_tlm_token"], point)
+            abrp_send(api_key, tlm_token, point)
             sent += 1
             last_sent_ts = soc_ts
             if sent % 50 == 0:
@@ -302,7 +332,7 @@ def run_history_backfill(opts: dict, tz: ZoneInfo) -> None:
 # Live-Modus
 # --------------------------------------------------------------------------
 
-def send_live_point(opts: dict) -> bool:
+def send_live_point(opts: dict, api_key: str, tlm_token: str) -> bool:
     now = datetime.now(timezone.utc)
     soc = to_float(ha_get_state(opts["soc_entity"]))
     power = to_float(ha_get_state(opts["charging_power_entity"]))
@@ -313,7 +343,7 @@ def send_live_point(opts: dict) -> bool:
     if point is None:
         log("WARNING: kein verwertbarer Messwert — Punkt nicht gesendet")
         return False
-    abrp_send(opts["abrp_api_key"], opts["abrp_tlm_token"], point)
+    abrp_send(api_key, tlm_token, point)
     log(f"ABRP: Telemetrie gesendet (SOC {soc}%, Leistung {power} kW, laedt={charging})")
     return True
 
@@ -323,16 +353,21 @@ def main() -> None:
     state = load_state()
     tz = get_tz(opts.get("timezone", "Europe/Berlin"))  # fuer history_start/history_end
 
+    # Token aus der lokalen secrets-Datei laden (nie im Repo!)
+    secrets = load_secrets(opts)
+    api_key, tlm_token = resolve_credentials(opts, secrets)
+
     if not SUPERVISOR_TOKEN:
         log("FEHLER: SUPERVISOR_TOKEN fehlt — Add-on muss ueber den Supervisor laufen.")
         sys.exit(1)
 
-    if not (opts["abrp_api_key"] and opts["abrp_tlm_token"]):
-        log("FEHLER: abrp_api_key und abrp_tlm_token sind erforderlich.")
+    if not (api_key and tlm_token):
+        log("FEHLER: abrp_api_key und abrp_tlm_token fehlen. "
+            "Bitte secrets-Datei anlegen (siehe .config/secrets.example.json).")
         sys.exit(1)
 
     if opts["history_start"] and opts["history_end"]:
-        run_history_backfill(opts, tz)
+        run_history_backfill(opts, tz, api_key, tlm_token)
         if opts["history_only"]:
             log("history_only=true — Add-on wird beendet (kein Live-Modus).")
             return
@@ -343,7 +378,7 @@ def main() -> None:
         try:
             last = state.get("last_telemetry")
             due = last is None or (time.time() - datetime.fromisoformat(last).timestamp()) >= opts["telemetry_interval"]
-            if due and send_live_point(opts):
+            if due and send_live_point(opts, api_key, tlm_token):
                 state["last_telemetry"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
                 save_state(state)
         except urllib.error.HTTPError as err:

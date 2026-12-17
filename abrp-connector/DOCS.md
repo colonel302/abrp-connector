@@ -8,7 +8,14 @@ Reichweite und km-Stand) an ABRP (Iternio Telemetry API v2).
 1. API-Key (kostenlos, `post_data`): <https://abetterrouteplanner.com/home/app/api-keys/telemetry>
 2. User-Token per OAuth2 oder manueller Token-Abruf (siehe
    <https://abetterrouteplanner.com/resources/api>)
-3. Eintragen als `abrp_api_key` / `abrp_tlm_token`.
+3. **Lokale Datei** `/data/.config/secrets.json` anlegen (Vorlage: `.config/secrets.example.json`):
+   ```json
+   {
+     "abrp_api_key": "DEIN_API_KEY",
+     "abrp_tlm_token": "DEIN_USER_TOKEN"
+   }
+   ```
+   Pfad per Option `secrets_file` änderbar. **Niemals committen!**
 
 ## Historische Telemetrie
 

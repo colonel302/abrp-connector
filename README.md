@@ -19,7 +19,17 @@ Iternio Telemetry API v2 (`POST https://api.iternio.com/2/app/tlm`).
    <https://abetterrouteplanner.com/home/app/api-keys/telemetry>
 2. **User-Token** per OAuth2-Flow oder manueller Token-Abruf:
    <https://abetterrouteplanner.com/resources/api>
-3. Eintragen als `abrp_api_key` / `abrp_tlm_token`.
+3. **Lokale secrets-Datei anlegen** (nie ins Git-Repo!):
+   ```bash
+   mkdir -p /config/.config
+   cp .config/secrets.example.json /config/.config/secrets.json
+   # dann echte Token eintragen
+   ```
+   Standard-Pfad: `/data/.config/secrets.json` (im Container). Alternativ kann der Pfad
+   per `secrets_file`-Option geändert werden.
+
+   **Wichtig:** Die Datei `.gitignore` stellt sicher, dass `secrets.json` nie
+   versehentlich committet wird.
 
 ## Installation
 
