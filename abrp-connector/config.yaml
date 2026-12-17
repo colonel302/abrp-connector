@@ -6,11 +6,12 @@ description: >-
   Telemetrie für einen frei wählbaren Zeitraum.
 url: "https://github.com/colonel302/abrp-connector"
 slug: abrp-connector
-version: "0.1.4"
+version: "0.1.5"
 stage: experimental
 changelog: >-
-  v0.1.3: Secrets-Pfad-Fix (sucht jetzt auch /data/secrets.json als Fallback),
-  .config-Ordner + secrets.example.json werden beim Image-Build angelegt.
+  v0.1.5: Token koennen jetzt direkt in den App-Optionen eingetragen werden
+  (abrp_api_key / abrp_tlm_token) — keine secrets-Datei noetig.
+  Secrets-Datei hat weiterhin Vorrang, falls vorhanden.
 docker: python:3.12-alpine
 arch:
   - aarch64
@@ -28,6 +29,8 @@ options:
   start_power_kw: 1.0
   timezone: Europe/Berlin
   telemetry_interval: 3600
+  abrp_api_key: ""
+  abrp_tlm_token: ""
   secrets_file: /data/.config/secrets.json
   history_start: ""
   history_end: ""
@@ -41,6 +44,8 @@ schema:
   start_power_kw: float(0.5,10)
   timezone: str
   telemetry_interval: int(300,86400)
+  abrp_api_key: password?
+  abrp_tlm_token: password?
   secrets_file: str?
   history_start: str?
   history_end: str?

@@ -393,7 +393,7 @@ def main() -> None:
     state = load_state()
     tz = get_tz(opts.get("timezone", "Europe/Berlin"))  # fuer history_start/history_end
 
-    # Token aus der lokalen secrets-Datei laden (nie im Repo!)
+    # Token: erst secrets-Datei, dann Options-Fallback (UI)
     secrets = load_secrets(opts)
     api_key, tlm_token = resolve_credentials(opts, secrets)
 
@@ -403,7 +403,7 @@ def main() -> None:
 
     if not (api_key and tlm_token):
         log("FEHLER: abrp_api_key und abrp_tlm_token fehlen. "
-            "Bitte secrets-Datei anlegen (siehe .config/secrets.example.json).")
+            "Bitte in den Konfigurationsoptionen oder in der secrets-Datei eintragen.")
         sys.exit(1)
 
     if opts["history_start"] and opts["history_end"]:
