@@ -1,0 +1,13 @@
+{
+  "soc_entity": "sensor.meine_auto_state_of_charge",
+  "charging_power_entity": "sensor.meine_auto_ladeleistung",
+  "odometer_entity": "sensor.meine_auto_odometer",
+  "range_entity": "sensor.meine_auto_reichweite",
+  "start_power_kw": 1.0,
+  "timezone": "Europe/Berlin",
+  "telemetry_interval": 3600,
+  "history_start": "",
+  "history_end": "",
+  "history_interval": 3600,
+  "history_only": false
+}

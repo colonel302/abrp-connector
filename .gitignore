@@ -3,6 +3,9 @@
 secrets.json
 *.secrets.json
 
+# Lokale Konfiguration (individuelle Entities etc.) — NIE committen!
+.config/config.json
+
 # Laufzeitdaten
 state.json
 __pycache__/
