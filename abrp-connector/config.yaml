@@ -1,0 +1,46 @@
+name: "ABRP Connector"
+description: >-
+  Sendet stündliche Telemetrie (SOC, Ladezustand, Ladeleistung, Reichweite,
+  km-Stand) des Mercedes aus den mbapi2020-Sensoren an ABRP (Iternio
+  Telemetry API v2). Unterstützt das nachträgliche Senden historischer
+  Telemetrie für einen frei wählbaren Zeitraum.
+url: "https://github.com/colonel302/abrp-connector"
+slug: abrp-connector
+version: "0.1.0"
+docker: python:3.12-alpine
+arch:
+  - aarch64
+  - armv7
+  - amd64
+init: false
+startup: services
+boot: auto
+homeassistant: "2024.1.0"
+options:
+  soc_entity: sensor.en_bw_33_e_state_of_charge
+  charging_power_entity: sensor.en_bw_33_e_charging_power
+  odometer_entity: sensor.en_bw_33_e_odometer
+  range_entity: sensor.en_bw_33_e_range_electric
+  start_power_kw: 1.0
+  timezone: Europe/Berlin
+  telemetry_interval: 3600
+  abrp_api_key: ""
+  abrp_tlm_token: ""
+  history_start: ""
+  history_end: ""
+  history_interval: 3600
+  history_only: false
+schema:
+  soc_entity: str
+  charging_power_entity: str
+  odometer_entity: str?
+  range_entity: str?
+  start_power_kw: float(0.5,10)
+  timezone: str
+  telemetry_interval: int(300,86400)
+  abrp_api_key: password
+  abrp_tlm_token: password
+  history_start: str?
+  history_end: str?
+  history_interval: int(300,86400)
+  history_only: bool
