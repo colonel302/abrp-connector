@@ -6,7 +6,8 @@ description: >-
   Telemetrie für einen frei wählbaren Zeitraum.
 url: "https://github.com/colonel302/abrp-connector"
 slug: abrp-connector
-version: "0.1.1"
+version: "0.1.2"
+stage: experimental
 docker: python:3.12-alpine
 arch:
   - aarch64
